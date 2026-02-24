@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>WizKlub Chatbot Prototype</title>
+<style>
+body { font-family: Arial; background:#f4f6f9; }
+#chatbox { width: 400px; margin:50px auto; background:white; padding:20px; border-radius:10px; box-shadow:0 0 10px rgba(0,0,0,0.1);}
+button { margin:5px; padding:8px 12px; border:none; background:#007bff; color:white; border-radius:5px; cursor:pointer;}
+input { margin:5px 0; padding:8px; width:95%; }
+.message { margin:10px 0; }
+</style>
+</head>
+<body>
+
+<div id="chatbox">
+<div id="chat"></div>
+</div>
+
+<script>
+let userType = "";
+let leadData = {};
+
+function addMessage(text){
+document.getElementById("chat").innerHTML += "<div class='message'>"+text+"</div>";
+}
+
+function startChat(){
+addMessage("🚀 Welcome to WizKlub!");
+addMessage("Are you exploring programs for your child or looking for a school partnership?");
+addButtons(["I'm a Parent","I represent a School"]);
+}
+
+function addButtons(options){
+options.forEach(option=>{
+let btn = document.createElement("button");
+btn.innerText = option;
+btn.onclick = ()=>handleSelection(option);
+document.getElementById("chat").appendChild(btn);
+});
+}
+
+function handleSelection(option){
+addMessage("You selected: "+option);
+if(option.includes("Parent")){
+userType="Parent";
+parentFlow();
+}else{
+userType="School";
+schoolFlow();
+}
+}
+
+function parentFlow(){
+addMessage("What is your child’s grade?");
+addButtons(["Grade 1–3","Grade 4–6","Grade 7–9"]);
+}
+
+function schoolFlow(){
+addMessage("Please enter your school name:");
+addInput("school_name", nextSchoolStep);
+}
+
+function addInput(field, nextStep){
+let input=document.createElement("input");
+input.placeholder="Enter here...";
+input.onchange=function(){
+leadData[field]=input.value;
+addMessage(field+": "+input.value);
+nextStep();
+};
+document.getElementById("chat").appendChild(input);
+}
+
+function nextSchoolStep(){
+addMessage("Enter your Name:");
+addInput("name", ()=>{
+addMessage("Enter Email:");
+addInput("email", ()=>{
+addMessage("Enter Phone:");
+addInput("phone", finish);
+});
+});
+}
+
+function finish(){
+addMessage("✅ Thank you! Our team will contact you within 24 hours.");
+}
+
+startChat();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WizKlub AI Assistant</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(-45deg,#0ea5e9,#2563eb,#4f46e5,#9333ea);
+    background-size: 400% 400%;
+    animation: gradientBG 12s ease infinite;
+}
+
+/* animated gradient */
+@keyframes gradientBG {
+    0% {background-position:0% 50%;}
+    50% {background-position:100% 50%;}
+    100% {background-position:0% 50%;}
+}
+
+/* floating icons */
+.floating {
+    position: absolute;
+    font-size: 26px;
+    opacity: 0.2;
+    animation: float 8s infinite ease-in-out;
+}
+@keyframes float {
+    0% {transform: translateY(0);}
+    50% {transform: translateY(-40px);}
+    100% {transform: translateY(0);}
+}
+
+.chat-container {
+    width: 380px;
+    height: 640px;
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(10px);
+    border-radius: 18px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.header {
+    background-image: url("https://images.unsplash.com/photo-1588072432836-e10032774350");
+    background-size: cover;
+    background-position: center;
+    color: white;
+    padding: 18px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+.chat-box {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+    background: #f1f5f9;
+}
+
+.message {
+    margin: 8px 0;
+    max-width: 80%;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+}
+
+.bot { background: #e2e8f0; }
+.user {
+    background: #2563eb;
+    color: white;
+    margin-left: auto;
+}
+
+.options {
+    margin-top: 8px;
+}
+
+.option-btn {
+    display: block;
+    width: 100%;
+    background: #e0ecff;
+    border: none;
+    padding: 10px;
+    margin-top: 6px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+}
+.option-btn:hover {
+    background: #c7dbff;
+}
+
+.input-area {
+    display: flex;
+    border-top: 1px solid #ddd;
+}
+input {
+    flex: 1;
+    border: none;
+    padding: 12px;
+}
+button.send {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 12px 16px;
+    cursor: pointer;
+}
+button.send:hover { background:#1e40af; }
+
+.typing {
+    font-size: 12px;
+    color: gray;
+}
+</style>
+</head>
+
+<body>
+
+<div class="floating" style="top:10%; left:10%;">⚙️</div>
+<div class="floating" style="top:30%; right:10%;">🤖</div>
+<div class="floating" style="bottom:20%; left:15%;">💡</div>
+<div class="floating" style="bottom:15%; right:20%;">📚</div>
+
+<div class="chat-container">
+    <div class="header">🤖 WizKlub STEM Assistant</div>
+    <div id="chat" class="chat-box"></div>
+
+    <div class="input-area">
+        <input id="userInput" placeholder="Type your answer..." />
+        <button class="send" onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<script>
+let step = 0;
+let data = {};
+const chat = document.getElementById("chat");
+
+function addMsg(text, cls="bot"){
+    const div=document.createElement("div");
+    div.className="message "+cls;
+    div.innerHTML=text;
+    chat.appendChild(div);
+    chat.scrollTop=chat.scrollHeight;
+}
+
+function typing(){
+    const t=document.createElement("div");
+    t.id="typing";
+    t.className="typing";
+    t.innerText="Assistant typing...";
+    chat.appendChild(t);
+}
+function stopTyping(){
+    const t=document.getElementById("typing");
+    if(t) t.remove();
+}
+function bot(text,delay=700){
+    typing();
+    setTimeout(()=>{stopTyping(); addMsg(text);},delay);
+}
+
+function options(arr){
+    const wrap=document.createElement("div");
+    wrap.className="options";
+    arr.forEach(o=>{
+        const b=document.createElement("button");
+        b.className="option-btn";
+        b.innerText=o;
+        b.onclick=()=>{addMsg(o,"user"); flow(o);};
+        wrap.appendChild(b);
+    });
+    chat.appendChild(wrap);
+}
+
+function flow(input){
+if(step===0){
+    bot("Welcome to WizKlub 🚀");
+    bot("Are you a Parent or School Representative?");
+    options(["Parent","School"]);
+    step=1; return;
+}
+if(step===1){
+    data.type=input;
+    bot("May I know your full name?");
+    step=2; return;
+}
+if(step===2){
+    data.name=input;
+    bot("Please share your phone number.");
+    step=3; return;
+}
+if(step===3){
+    data.phone=input;
+    bot("Enter your email address.");
+    step=4; return;
+}
+if(step===4){
+    data.email=input;
+    if(data.type==="Parent"){
+        bot("What is your child's age?");
+        options(["6-8","9-12","13-16"]);
+    } else {
+        bot("Number of students?");
+        options(["50-200","200-500","500+"]);
+    }
+    step=5; return;
+}
+if(step===5){
+    if(data.type==="Parent"){
+        data.age=input;
+        bot("Select interest area:");
+        options(["Coding","Robotics","AI","Math","Problem Solving"]);
+    } else {
+        data.students=input;
+        bot("Select your role:");
+        options(["Principal","Coordinator","Teacher","Administrator"]);
+    }
+    step=6; return;
+}
+if(step===6){
+    if(data.type==="Parent"){ data.interest=input; }
+    else { data.role=input; }
+
+    bot("✨ Great! WizKlub can help you with:");
+
+    setTimeout(()=>{
+        if(data.type==="Parent"){
+            bot("✔ Future-ready tech skills<br>✔ Creative problem solving<br>✔ Fun STEM learning");
+        } else {
+            bot("✔ STEM excellence programs<br>✔ Improve school innovation ranking<br>✔ Structured implementation");
+        }
+    },800);
+
+    setTimeout(()=>{
+        bot("<b>📅 Book FREE Demo:</b><br><a href='https://www.wizklub.com' target='_blank'>Schedule Now</a>");
+    },1600);
+
+    console.log(data);
+    step=7; return;
+}
+}
+
+function sendMessage(){
+    const input=document.getElementById("userInput");
+    const text=input.value.trim();
+    if(!text) return;
+    addMsg(text,"user");
+    flow(text);
+    input.value="";
+}
+
+flow();
+</script>
+</body>
+</html>
